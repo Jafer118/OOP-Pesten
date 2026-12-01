@@ -1,30 +1,30 @@
 <?php
-// De klassen moeten ingeladen zijn VOOR session_start(), anders kan PHP het Game-object niet uit de sessie herstellen
+// The classes must be loaded BEFORE session_start(), otherwise PHP cannot restore the Game object from the session
 include 'classes.php';
 session_start();
 
-// Reset link: sessie vernietigen en opnieuw beginnen
+// Reset link: destroy the session and start again
 if(isset($_GET['reset'])){session_destroy();header("location:index.php");exit;}
 
-// Aantal spelers: hier in één plek aan te passen
+// Number of players: adjust this in one place
 $aantalSpelers = 4;
 
-// Spel uit de sessie halen of een nieuw spel maken
+// Get the game from the session or create a new game
 if(isset($_SESSION['Game'])){
   $Game = $_SESSION['Game'];
 }else{
   $Game = new Spelleider($aantalSpelers);
 }
-// Klik van de speler verwerken (kaart spelen of kaart pakken)
+// Process the player's click (play a card or draw a card)
 if(isset($_GET['Kaart'])){
   $Game->Klik($_GET['Kaart']);
-  // Spel opslaan en de pagina opnieuw laden zonder ?Kaart=..., zodat een refresh de zet niet nog eens doet
+  // Save the game and reload the page without ?Kaart=... so a refresh does not repeat the move
   $_SESSION['Game'] = $Game;
   header("location:index.php");
   exit;
 }
 
-// Extra data voor de CSS
+// Extra data for the CSS
 $D = count($Game->Deck->Kaarten);if($D>21){$D=21;}
 $A = count($Game->Aflegstapel->Kaarten);if($A>21){$A=21;}
 ?>
