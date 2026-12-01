@@ -275,6 +275,12 @@ Class Spelleider{
           $this->volgendeSpeler();
           $this->volgendeSpeler();
         break;
+        case '7':
+          // The next player draws one card and loses their turn
+          $this->volgendeSpeler();
+          $this->kaartPakken();
+          $this->volgendeSpeler();
+        break;
         case '10':
           // Each player gives a random card to the next player
           $aantal = count($this->Spelers);
@@ -366,7 +372,7 @@ Class Spelleider{
   private function winnen(){
     $hand = $this->Spelers[$this->beurt];
     if(count($hand->Kaarten) == 1){
-      $pestkaarten = array('2','8','10','J','K','A','X');
+      $pestkaarten = array('2','7','8','10','J','K','A','X');
       if(in_array($hand->Kaarten[0]->GetWaarde(), $pestkaarten)){
         $this->kaartPakken();
         $this->kaartPakken();
