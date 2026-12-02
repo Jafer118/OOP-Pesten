@@ -1,17 +1,12 @@
 <?php
-/*
- * classes.php - all classes of the Pesten card game
- * Card, Deck, Hand, DiscardPile, and GameLeader
- */
+// Core classes for the Pesten card game.
 
-/* ------------------------------------------------------------------ */
-/* Chapter 1: The Card class                                           */
-/* ------------------------------------------------------------------ */
+// Chapter 1: Card representation.
 Class Kaart {
   private $waarde;
   private $teken;
 
-  // Initialize the card value and suit
+  // Store the card's value and suit.
   function __construct($waarde,$teken){
     $this->waarde = $waarde;
     $this->teken = $teken;
@@ -20,32 +15,30 @@ Class Kaart {
   public function GetWaarde(){return $this->waarde;}
   public function GetTeken(){return $this->teken;}
 
-  // Show the card: front (card image) or back
+  // Show the card face or back.
   public function ShowKaart($Zichtbaar = false){
     if($Zichtbaar){
-      // The joker (X) uses XX.svg; all other cards use suit+value (for example, H2.svg)
+      // Jokers use XX.svg; other cards use their suit and value.
       if($this->waarde == 'X'){
         echo "<img src='img/XX.svg' />";
       }else{
         echo "<img src='img/" . $this->teken . $this->waarde . ".svg' />";
       }
     }else{
-      // Back of the card
+      // Show the card back.
       echo "<img src='img/rood.svg' />";
     }
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Chapters 1 and 2: The Deck                                          */
-/* ------------------------------------------------------------------ */
+// Chapters 1 and 2: Deck creation and drawing.
 Class Deck{
   public $Kaarten;
-  private $waardes; // ('2' through '10', 'J', 'Q', 'K', 'A')
-  private $tekens;  // ('H', 'S', 'R', 'K')
+  // Values and suits used to build the standard deck.
+  private $waardes;
+  private $tekens;
 
   function __construct(){
-    // This code runs when the object is created.
     $this->Kaarten = array();
     $this->waardes = array('2','3','4','5','6','7','8','9','10','J','Q','K','A');
     $this->tekens = array('H', 'S', 'R', 'K');
@@ -53,7 +46,7 @@ Class Deck{
     $this->Schudden();
   }
 
-  // Create 52 cards (4 suits x 13 values) + 2 joker cards (bonus)
+  // Create a standard deck and add the two bonus jokers.
   private function maakNieuwDeck(){
     $nr = 0;
     for($T=0; $T < count($this->tekens); $T++){
@@ -62,14 +55,13 @@ Class Deck{
         $nr++;
       }
     }
-    // Bonus: add 2 jokers
     $this->Kaarten[$nr] = new Kaart('X','J');
     $nr++;
     $this->Kaarten[$nr] = new Kaart('X','J');
     $nr++;
   }
 
-  // Show the deck (clicking the deck draws a card)
+  // Show the deck. Clicking it draws a card.
   public function ShowDeck(){
     echo "<deck onclick='window.location.href=`index.php?Kaart=pakken`;'>";
     foreach ($this->Kaarten as $kaart) {
@@ -80,24 +72,22 @@ Class Deck{
     echo "</deck>";
   }
 
-  // Draw the top card from the deck
+  // Remove and return the top card.
   public function Rapen(){
-    $totaal = count($this->Kaarten);              // Count the cards in the deck.
-    $bovensteKaart = $this->Kaarten[$totaal-1];   // Select the top card from the deck.
-    unset($this->Kaarten[$totaal-1]);             // Remove the selected card from the deck.
-    return $bovensteKaart;                        // Return the selected card.
+    $totaal = count($this->Kaarten);
+    $bovensteKaart = $this->Kaarten[$totaal-1];
+    unset($this->Kaarten[$totaal-1]);
+    return $bovensteKaart;
   }
 
-  // Shuffle the deck. shuffle is not perfect, so it is done twice.
+  // Shuffle twice to improve the mix.
   public function Schudden(){
     shuffle($this->Kaarten);
     shuffle($this->Kaarten);
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Chapters 2 and 4: A player's Hand                                   */
-/* ------------------------------------------------------------------ */
+// Chapters 2 and 4: Player hands.
 Class Hand{
   public $Kaarten;
   private $spelerNr;
@@ -108,14 +98,13 @@ Class Hand{
   }
 
   public function ToevoegenAanHand($kaart){
-    array_push($this->Kaarten,$kaart); // Add the card to the player's hand
+    array_push($this->Kaarten,$kaart);
   }
 
-  // $id = number of the player whose turn it is
+  // Show the active player's cards face up and hide the others.
   public function ShowHand($id){
     echo "<hand class='P" . $this->spelerNr . "'>";
     foreach ($this->Kaarten as $key => $kaart) {
-      // Only the cards of the player whose turn it is can be clicked
       if($this->spelerNr==$id){
         echo "<kaart onclick='window.location.href=`index.php?Kaart=".$key."`;'>";
         $kaart->ShowKaart(true);
@@ -129,52 +118,49 @@ Class Hand{
   }
 
   public function VerwijderVanHand($id){
-    $kaart = $this->Kaarten[$id];  // Select the card using $id
-    unset($this->Kaarten[$id]);    // Remove the selected card from the hand
+    $kaart = $this->Kaarten[$id];
+    unset($this->Kaarten[$id]);
     $this->herschikHand();
     return $kaart;
   }
 
-  // Keep the indexes of the cards in the hand consecutive
+  // Keep the hand's card indexes consecutive.
   private function herschikHand(){
     $nr=0;
     $tijdelijkDeck = $this->Kaarten;
-    $this->Kaarten = array();       // Empty the Kaarten array
+    $this->Kaarten = array();
     foreach($tijdelijkDeck as $kaart){
-      $this->Kaarten[$nr] = $kaart; // Restore the Kaarten array card by card
+      $this->Kaarten[$nr] = $kaart;
       $nr++;
     }
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Chapter 3: The DiscardPile                                          */
-/* ------------------------------------------------------------------ */
+// Chapter 3: Discard pile.
 Class Aflegstapel{
   public $Kaarten;
 
   function __construct(){
-    $this->Kaarten = array(); // Initialize fields.
+    $this->Kaarten = array();
   }
 
   function PlaatsKaart($kaart){
-    array_push($this->Kaarten,$kaart); // Place the card on top of the pile
+    array_push($this->Kaarten,$kaart);
   }
 
-  // Return all cards except the top card (to replenish the deck)
+  // Return every discard except the top card.
   function GeefAlleKaarten(){
-    $alleKaarten = array();               // Create an empty array.
+    $alleKaarten = array();
     $totaal = count($this->Kaarten);
-    // Put all cards except the top card into $alleKaarten.
     foreach($this->Kaarten as $nr => $kaart){
       if($nr < $totaal-1){
         $alleKaarten[] = $kaart;
-        unset($this->Kaarten[$nr]);       // Remove the selected cards from public $Kaarten.
+        unset($this->Kaarten[$nr]);
       }
     }
-    // Re-index the remaining card starting at 0, otherwise count()-1 is wrong
+    // Re-index the remaining top card.
     $this->Kaarten = array_values($this->Kaarten);
-    return $alleKaarten;                  // Return $alleKaarten.
+    return $alleKaarten;
   }
 
   function ShowAflegstapel(){
@@ -188,37 +174,33 @@ Class Aflegstapel{
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Chapters 3, 4, and 5: The GameLeader                                */
-/* ------------------------------------------------------------------ */
+// Chapters 3, 4, and 5: Game management.
 Class Spelleider{
   public $Deck;
   public $Aflegstapel;
   public $Spelers;
   private $beurt;
-  private $LR;        // Play direction: true = clockwise, false = counterclockwise
-  private $winnaar;   // Winner's number (null until a winner exists)
+  // True means clockwise; false means counterclockwise.
+  private $LR;
+  // The winning player's index, or null while the game is active.
+  private $winnaar;
 
   function __construct($SpelersAantal){
-    // Initialize fields
     $this->LR = true;
     $this->winnaar = null;
-    // Create the deck
     $this->Deck = new Deck();
-    // Create the discard pile
     $this->Aflegstapel = new Aflegstapel();
-    // Create the players
     $this->Spelers = array();
     for($i=0; $i < $SpelersAantal; $i++){
       $this->Spelers[$i] = new Hand($i);
     }
-    // Deal cards (7 cards to each player)
+    // Deal seven cards to each player.
     for($k=0; $k < 7; $k++){
       for($i=0; $i < $SpelersAantal; $i++){
         $this->Spelers[$i]->ToevoegenAanHand($this->Deck->Rapen());
       }
     }
-    // Draw a card from the deck and place it on the discard pile
+    // Start the discard pile with one card.
     $this->Aflegstapel->PlaatsKaart($this->Deck->Rapen());
     // Choose a random starting player.
     $this->beurt = rand(0, $SpelersAantal-1);
@@ -239,28 +221,25 @@ Class Spelleider{
     echo "</tafel>";
   }
 
-  // Check whether the card can be played, then play it
+  // Play the selected card if it matches the top discard.
   private function speelKaart($kaartid){
     $hand = $this->Spelers[$this->beurt];
     if(!isset($hand->Kaarten[$kaartid])){ return; }
 
     $speelkaart = $hand->Kaarten[$kaartid];
     $aantalOpStapel = count($this->Aflegstapel->Kaarten);
-    $bovenste = $this->Aflegstapel->Kaarten[$aantalOpStapel-1];
+    $bovenste = $aantalOpStapel > 0
+      ? $this->Aflegstapel->Kaarten[$aantalOpStapel-1]
+      : null;
 
-    if(empty($this->Aflegstapel->Kaarten)
-       || $speelkaart->GetWaarde()==$bovenste->GetWaarde()
-       || $speelkaart->GetTeken()==$bovenste->GetTeken()
-       || $speelkaart->GetWaarde()=='J'
-       || $speelkaart->GetWaarde()=='X'      // A joker can be played on any card
-       || $bovenste->GetWaarde()=='X'){      // After a joker, any card can be played
+    if($this->kaartMagOp($speelkaart, $bovenste)){
 
-      // Winning: if the player has one card and it is an action card, draw 2 cards
+      // Prevent the player from finishing on an action card.
       $this->winnen();
 
       $kaart = $this->Spelers[$this->beurt]->VerwijderVanHand($kaartid);
 
-      // If the player has no cards left, they are the winner
+      // Check whether the player has won.
       if(count($this->Spelers[$this->beurt]->Kaarten) == 0){
         $this->winnaar = $this->beurt;
       }
@@ -276,52 +255,53 @@ Class Spelleider{
           $this->volgendeSpeler();
         break;
         case '7':
-          // The next player draws one card and loses their turn
+          // The next player draws one card and loses their turn.
           $this->volgendeSpeler();
           $this->kaartPakken();
           $this->volgendeSpeler();
         break;
         case '10':
-          // Each player gives a random card to the next player
+          // Each player passes a random card to the player on their right.
           $aantal = count($this->Spelers);
           $doorgegeven = array();
-          // First, each player chooses a random card from their hand
+          // Select a random card from each player's hand.
           for($i=0; $i < $aantal; $i++){
-            $kaarten = count($this->Spelers[$this->beurt]->Kaarten);
+            $speler = ($this->beurt + $i) % $aantal;
+            $kaarten = count($this->Spelers[$speler]->Kaarten);
             if($kaarten > 0){
               $willekeurig = rand(0, $kaarten-1);
-              $doorgegeven[$i] = $this->Spelers[$this->beurt]->VerwijderVanHand($willekeurig);
+              $doorgegeven[$i] = $this->Spelers[$speler]->VerwijderVanHand($willekeurig);
             }else{
               $doorgegeven[$i] = null;
             }
-            $this->volgendeSpeler();
           }
-          // Then, each card goes to the next player
+          // Pass each selected card to the next player on the right.
           for($i=0; $i < $aantal; $i++){
-            $this->volgendeSpeler();
+            $ontvanger = ($this->beurt + $i + 1) % $aantal;
             if($doorgegeven[$i] !== null){
-              $this->Spelers[$this->beurt]->ToevoegenAanHand($doorgegeven[$i]);
+              $this->Spelers[$ontvanger]->ToevoegenAanHand($doorgegeven[$i]);
             }
           }
-          // The turn of the player who played the 10 is over
+          // End the turn of the player who played the 10.
           $this->volgendeSpeler();
         break;
         case 'K':
-          // Nothing: the same player may play again
+          // The same player may play again.
         break;
         case 'A':
-          // Reverse the play direction (LR)
+          // Reverse the play direction.
           $this->LR = !$this->LR;
           $this->volgendeSpeler();
         break;
         case 'X':
-          // Joker: the next player must draw 5 cards
+          // The next player draws five cards.
           $this->volgendeSpeler();
           for($i=0; $i < 5; $i++){
             $this->kaartPakken();
           }
         break;
-        default: // These are not action cards
+        // Regular cards advance to the next player.
+        default:
           $this->volgendeSpeler();
         break;
       }
@@ -329,15 +309,43 @@ Class Spelleider{
     }
   }
 
-  // Click a card (its number in the hand) or the deck ("draw")
+  // Handle a click on a card or the deck.
   public function Klik($waarde){
-    if($this->winnaar !== null){ return; } // The game is over
+    // Ignore input after the game has ended.
+    if($this->winnaar !== null){ return; }
     if($waarde=="pakken"){
-      $this->kaartPakken();
-      $this->volgendeSpeler();
+      if(!$this->heeftSpeelbareKaart()){
+        $this->kaartPakken();
+        $this->volgendeSpeler();
+      }
     }else{
       $this->speelKaart($waarde);
     }
+  }
+
+  private function kaartMagOp($kaart, $bovenste){
+    return $bovenste === null
+      || $kaart->GetWaarde()==$bovenste->GetWaarde()
+      || $kaart->GetTeken()==$bovenste->GetTeken()
+      || $kaart->GetWaarde()=='J'
+      || $kaart->GetWaarde()=='X'
+      || $bovenste->GetWaarde()=='X';
+  }
+
+  private function heeftSpeelbareKaart(){
+    $hand = $this->Spelers[$this->beurt];
+    $aantalOpStapel = count($this->Aflegstapel->Kaarten);
+    $bovenste = $aantalOpStapel > 0
+      ? $this->Aflegstapel->Kaarten[$aantalOpStapel-1]
+      : null;
+
+    foreach($hand->Kaarten as $kaart){
+      if($this->kaartMagOp($kaart, $bovenste)){
+        return true;
+      }
+    }
+
+    return false;
   }
 
   private function volgendeSpeler(){
@@ -346,7 +354,7 @@ Class Spelleider{
     if($this->beurt==-1){$this->beurt=count($this->Spelers)-1;}
   }
 
-  // Draw a card from the pile and add it to the player whose turn it is
+  // Draw a card and add it to the active player's hand.
   private function kaartPakken(){
     $this->deckAanvullen();
     if(count($this->Deck->Kaarten) > 0){
@@ -355,8 +363,7 @@ Class Spelleider{
     $this->deckAanvullen();
   }
 
-  // If the deck has fewer than 3 cards, take all discard-pile cards except one,
-  // add them to the deck, and shuffle the deck.
+  // Refill and shuffle the deck when fewer than three cards remain.
   private function deckAanvullen(){
     if(count($this->Deck->Kaarten)<3){
       $kaarten = $this->Aflegstapel->GeefAlleKaarten();
@@ -367,8 +374,7 @@ Class Spelleider{
     }
   }
 
-  // A game must never end with an action card:
-  // if the player has one card and it is an action card, they must draw 2 cards.
+  // Make the player draw two cards if their last card is an action card.
   private function winnen(){
     $hand = $this->Spelers[$this->beurt];
     if(count($hand->Kaarten) == 1){
