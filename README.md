@@ -43,5 +43,6 @@ Choose a number between 2 and 6. The game starts a new round automatically if th
 ## Files
 
 - `index.php` starts the game, processes clicks, and manages the session and page layout.
-- `classes.php` contains the card, deck, hand, discard pile, and game classes.
+- `classes.php` loads the game classes in dependency order.
+- `Kaart.php`, `Deck.php`, `Hand.php`, `Aflegstapel.php`, and `Spelleider.php` each contain one game class.
 - `img/` contains the card images.
